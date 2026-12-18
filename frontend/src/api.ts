@@ -12,6 +12,10 @@ export class ApiError extends Error {
   }
 }
 export async function api<T = any>(path: string, options: RequestInit = {}): Promise<T> {
+  if (import.meta.env.MODE === 'demo') {
+    const { demoApi } = await import('./demo/api');
+    return demoApi(path, options) as T;
+  }
   const response = await fetch(`/api/v1${path}`, {
     ...options,
     credentials: 'include',

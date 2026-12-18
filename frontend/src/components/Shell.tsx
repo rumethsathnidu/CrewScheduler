@@ -38,6 +38,7 @@ export function Shell() {
   });
   if (isLoading) return <Loading />;
   if (error || !data) return <ErrorState error={error} retry={() => void refetch()} />;
+  const demo = import.meta.env.MODE === 'demo';
   const employee = user!.role === 'EMPLOYEE';
   const nav = [
     { to: '/', label: 'Overview', icon: LayoutDashboard },
@@ -105,10 +106,18 @@ export function Shell() {
         </nav>
         <div className="sidebar-bottom">
           <div className="workspace-note">
-            <span className={`connection-dot ${connected ? 'online' : ''}`} />
+            <span className={`connection-dot ${demo || connected ? 'online' : ''}`} />
             <div>
-              <strong>{connected ? 'Everything in sync' : 'Reconnecting…'}</strong>
-              <span>{connected ? 'Your team, up to date' : 'Changes are saved on the server'}</span>
+              <strong>
+                {demo ? 'Demo workspace' : connected ? 'Everything in sync' : 'Reconnecting…'}
+              </strong>
+              <span>
+                {demo
+                  ? 'Saved in this tab'
+                  : connected
+                    ? 'Your team, up to date'
+                    : 'Changes are saved on the server'}
+              </span>
             </div>
           </div>
           {user!.role !== 'EMPLOYEE' && (
@@ -133,7 +142,7 @@ export function Shell() {
             className="sign-out"
             onClick={() => void logout().catch((e) => toast(e.message, 'error'))}
           >
-            <LogOut size={15} /> Sign out
+            <LogOut size={15} /> {demo ? 'Switch role' : 'Sign out'}
           </button>
         </div>
       </aside>

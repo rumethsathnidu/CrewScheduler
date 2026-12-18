@@ -3188,3 +3188,34 @@ table td,
 .coverage-bar { background: #777773; }
 .coverage-bar.attention { background: var(--accent); }
 .coverage-caption { margin-top: 20px; font-size: 12px; color: var(--faint); }
+
+.demo-entry {
+  display: grid;
+  gap: 12px;
+  margin: 26px 0;
+}
+.demo-entry button {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  padding: 18px 16px;
+  border-radius: 12px;
+  text-align: left;
+}
+.demo-entry button:hover,
+.demo-entry button:focus-visible {
+  border-color: var(--accent);
+}
+.demo-entry button span {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  color: var(--text);
+}
+.demo-entry small {
+  font-size: 0.8rem;
+  color: var(--muted);
+}

@@ -32,7 +32,7 @@ jobs:
       - run: npm run build
       - run: npm run test:production
       - name: Verify Cloudflare Worker and assets
-        run: npx wrangler deploy --dry-run --containers-rollout=none
+        run: npx wrangler deploy --config wrangler.production.jsonc --dry-run --containers-rollout=none
       - name: Build and smoke-test the Cloudflare API image
         run: |
           docker build -f Dockerfile.cloudflare -t crewx-api:test .
@@ -42,6 +42,8 @@ jobs:
           trap 'docker logs crewx-check; docker rm -f crewx-check' EXIT
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4310/api/health
       - run: npx playwright install --with-deps chromium
+      - run: npm run test:demo
+      - run: npx wrangler deploy --dry-run
       - run: npx playwright test
       - uses: actions/upload-artifact@v4
         if: always()

@@ -1,4 +1,6 @@
-# Deploy CrewX on Cloudflare
+# Deploy the full CrewX application on Cloudflare
+
+For the browser-only demo, follow the [README](../README.md#deploy-the-demo-on-cloudflare). The steps below apply only to the database-backed application.
 
 Use a [Workers Paid account with Containers](https://developers.cloudflare.com/containers/platform/pricing/), Node 24, Docker with a running Linux engine, a managed PostgreSQL database and an SMTP provider. The database and mail server must be reachable from Cloudflare. Use TLS for both. Container usage and external services can incur charges.
 
@@ -13,7 +15,7 @@ npm ci
 npm run db:generate
 npm run typecheck
 npm test
-npm run cf:check
+npm run cf:check:production
 docker build -f Dockerfile.cloudflare -t crewx-api:test .
 ```
 
@@ -21,7 +23,7 @@ The check packages the Worker and frontend without uploading or building an imag
 
 ## Prepare production
 
-1. Choose the Worker name in `wrangler.jsonc` and confirm the account’s workers.dev subdomain. Use the resulting HTTPS origin for the first deployment. For custom domains configure the route and update the origin together.
+1. Choose the Worker name in `wrangler.production.jsonc` and confirm the account’s workers.dev subdomain. Use the resulting HTTPS origin for the first deployment. For custom domains configure the route and update the origin together.
 2. Create an empty production database and enable backups. From a trusted operator environment, set `DATABASE_URL` explicitly to the production migration URL and run `npm run db:migrate`. Confirm the target database first. For an existing installation, back up before migration and review the [role conversion](DEPLOYMENT.md#upgrading-to-three-roles).
 3. For a new database only, set `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` (12 or more characters), `ORGANISATION_NAME` and `ORGANISATION_TIMEZONE` in that environment. Run `npm run admin:create`, then clear the bootstrap credentials. Keep demo seeds and the local development database out of production.
 4. Create a private, ignored `.cloudflare-secrets.json` file with exactly these five keys. Replace every sample value. Keep bootstrap credentials separate.
@@ -43,7 +45,7 @@ Generate the signing secret using `openssl rand -hex 48`. URL-encode credentials
 ```sh
 npx wrangler login
 npx wrangler whoami
-npm run cf:deploy -- --secrets-file .cloudflare-secrets.json
+npm run cf:deploy:production -- --secrets-file .cloudflare-secrets.json
 ```
 
 Confirm the intended account before deploying. The release command builds the frontend and deploys the Worker and container. Keep migrations separate from container startup. For later releases run pending migrations and repeat the release command. Remove the temporary secrets file after securely storing the credentials.

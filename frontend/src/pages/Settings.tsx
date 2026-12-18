@@ -605,7 +605,7 @@ function AccountEditor({
             ))}
           </div>
         </fieldset>
-        {!user && (
+        {!user && import.meta.env.MODE !== 'demo' && (
           <Field
             label="Initial password"
             hint="At least 10 characters. Share privately with the account holder."

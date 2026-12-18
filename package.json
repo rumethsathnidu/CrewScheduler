@@ -29,8 +29,13 @@
     "admin:create": "node backend/scripts/bootstrap-admin.mjs",
     "test:browser": "npm run build && playwright test",
     "test:production": "tsx backend/tests/production.ts",
-    "cf:check": "tsc -p cloudflare && npm run build -w @crewx/web && wrangler deploy --dry-run --containers-rollout=none",
-    "cf:deploy": "npm run typecheck && npm run build -w @crewx/web && wrangler deploy"
+    "cf:check": "npm run build:demo && wrangler deploy --dry-run",
+    "cf:deploy": "npm run build:demo && wrangler deploy",
+    "build:demo": "npm run build -w @crewx/web -- --mode demo --outDir dist-demo",
+    "preview:demo": "vite preview frontend --outDir dist-demo --host 127.0.0.1 --port 4173 --strictPort",
+    "test:demo": "npm run build:demo && playwright test -c playwright.demo.config.ts",
+    "cf:check:production": "tsc -p cloudflare && npm run build -w @crewx/web && wrangler deploy --config wrangler.production.jsonc --dry-run --containers-rollout=none",
+    "cf:deploy:production": "npm run typecheck && npm run build -w @crewx/web && wrangler deploy --config wrangler.production.jsonc"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261217.1",

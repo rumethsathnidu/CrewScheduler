@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('auth-expired', expired);
   }, []);
   useEffect(() => {
-    if (!user) return;
+    if (!user || import.meta.env.MODE === 'demo') return;
     const socket = io({ withCredentials: true });
     socket.on('connect', () => {
       setConnected(true);

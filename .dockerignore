@@ -39,3 +39,4 @@
 **/.local
 **/.cloudflare-secrets*
 **/tests
+frontend/dist-demo/

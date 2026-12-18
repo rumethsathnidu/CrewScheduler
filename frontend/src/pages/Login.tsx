@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { Navigate, Link, useSearchParams } from 'react-router-dom';
-import { CalendarDays, ShieldCheck, Check, Sun, Moon } from 'lucide-react';
+import {
+  Users,
+  UserRound,
+  ChevronRight,
+  CalendarDays,
+  ShieldCheck,
+  Check,
+  Sun,
+  Moon,
+} from 'lucide-react';
 import { useAuth } from '../context';
 import { send } from '../api';
 import { Brand, Field, Form, Avatar } from '../components/ui';
@@ -81,95 +90,177 @@ export function Login() {
           <div className="mobile-brand">
             <Brand />
           </div>
-          <span className="eyebrow">Your workspace awaits</span>
-          <h2>{forgot ? 'Let’s get you back in.' : 'Welcome back.'}</h2>
-          <p>
-            {forgot
-              ? 'We’ll send you a link to reset your password.'
-              : 'Sign in to see what’s next for your team.'}
-          </p>
-          {message ? (
-            <div className="notice success">{message}</div>
+          {import.meta.env.MODE === 'demo' ? (
+            <DemoLogin />
           ) : (
-            <Form
-              submitLabel={forgot ? 'Send reset link' : 'Sign in to CrewX'}
-              onSubmit={async () => {
-                if (forgot) {
-                  const r = await send('/auth/forgot-password', { email });
-                  setMessage(r.message);
-                } else await login(email, password);
-              }}
-            >
-              <Field label="Email address">
-                <input
-                  type="email"
-                  autoComplete="username"
-                  required
-                  placeholder="you@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </Field>
-              {!forgot && (
-                <Field label="Password">
-                  <input
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                </Field>
+            <>
+              <span className="eyebrow">Your workspace awaits</span>
+              <h2>{forgot ? 'Let’s get you back in.' : 'Welcome back.'}</h2>
+              <p>
+                {forgot
+                  ? 'We’ll send you a link to reset your password.'
+                  : 'Sign in to see what’s next for your team.'}
+              </p>
+              {message ? (
+                <div className="notice success">{message}</div>
+              ) : (
+                <Form
+                  submitLabel={forgot ? 'Send reset link' : 'Sign in to CrewX'}
+                  onSubmit={async () => {
+                    if (forgot) {
+                      const r = await send('/auth/forgot-password', { email });
+                      setMessage(r.message);
+                    } else await login(email, password);
+                  }}
+                >
+                  <Field label="Email address">
+                    <input
+                      type="email"
+                      autoComplete="username"
+                      required
+                      placeholder="you@company.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </Field>
+                  {!forgot && (
+                    <Field label="Password">
+                      <input
+                        type="password"
+                        autoComplete="current-password"
+                        required
+                        placeholder="Enter your password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
+                    </Field>
+                  )}
+                </Form>
               )}
-            </Form>
-          )}
-          <button
-            className="text-button forgot"
-            onClick={() => {
-              setForgot(!forgot);
-              setMessage('');
-            }}
-          >
-            {forgot ? 'Back to sign in' : 'Forgot your password?'}
-          </button>
-          {import.meta.env.DEV && !forgot && (
-            <div className="demo-panel">
-              <strong>Take a look around</strong>
-              <p>A demo workspace with 80 synthetic team members.</p>
-              <div className="demo-roles">
-                {[
-                  ['Manager', 'manager'],
-                  ['Employee', 'employee'],
-                  ['System Admin', 'admin'],
-                ].map(([name, role]) => (
-                  <button
-                    key={role}
-                    className={email === `${role}@crewx.demo` ? 'selected' : ''}
-                    onClick={() => {
-                      setEmail(`${role}@crewx.demo`);
-                      setPassword('CrewX-demo-2026!');
-                    }}
-                  >
-                    {name}
-                  </button>
-                ))}
+              <button
+                className="text-button forgot"
+                onClick={() => {
+                  setForgot(!forgot);
+                  setMessage('');
+                }}
+              >
+                {forgot ? 'Back to sign in' : 'Forgot your password?'}
+              </button>
+              {import.meta.env.DEV && !forgot && (
+                <div className="demo-panel">
+                  <strong>Take a look around</strong>
+                  <p>A demo workspace with 80 synthetic team members.</p>
+                  <div className="demo-roles">
+                    {[
+                      ['Manager', 'manager'],
+                      ['Employee', 'employee'],
+                      ['System Admin', 'admin'],
+                    ].map(([name, role]) => (
+                      <button
+                        key={role}
+                        className={email === `${role}@crewx.demo` ? 'selected' : ''}
+                        onClick={() => {
+                          setEmail(`${role}@crewx.demo`);
+                          setPassword('CrewX-demo-2026!');
+                        }}
+                      >
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                  <small>Select a role, then sign in. Demo changes are saved.</small>
+                </div>
+              )}
+              <div className="secure-note">
+                <ShieldCheck size={15} /> Secure access. The right information for your role.
               </div>
-              <small>Select a role, then sign in. Demo changes are saved.</small>
-            </div>
+            </>
           )}
-          <div className="secure-note">
-            <ShieldCheck size={15} /> Secure access. The right information for your role.
-          </div>
         </div>
       </section>
     </div>
+  );
+}
+function DemoLogin() {
+  const { login } = useAuth();
+  const [busy, setBusy] = useState(false),
+    [message, setMessage] = useState('');
+  const roles = [
+    {
+      id: 'employee-0001',
+      name: 'Manager',
+      description: 'Plan shifts and review requests',
+      Icon: Users,
+    },
+    {
+      id: 'employee-0002',
+      name: 'Employee',
+      description: 'View your schedule and request leave',
+      Icon: UserRound,
+    },
+    {
+      id: 'admin',
+      name: 'System Admin',
+      description: 'Manage people, accounts and settings',
+      Icon: ShieldCheck,
+    },
+  ];
+  return (
+    <>
+      <span className="eyebrow">CrewX demo</span>
+      <h2>Choose your role.</h2>
+      <p>
+        Explore a sample workplace with 80 team members. Switch roles anytime to see how changes
+        look to your team.
+      </p>
+      <div className="demo-entry">
+        {roles.map(({ id, name, description, Icon }) => (
+          <button
+            key={id}
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await login(id, '');
+              } catch (e) {
+                setMessage((e as Error).message);
+                setBusy(false);
+              }
+            }}
+          >
+            <Icon size={22} />
+            <span>
+              <strong>{name}</strong>
+              <small>{description}</small>
+            </span>
+            <ChevronRight size={18} />
+          </button>
+        ))}
+      </div>
+      <p role="status">
+        {message ||
+          (busy ? 'Opening the demo…' : 'Changes stay in this tab. Use sample information only.')}
+      </p>
+      <button
+        className="text-button"
+        disabled={busy}
+        onClick={async () => {
+          if (!window.confirm('Clear all changes in this tab and restore the sample workspace?'))
+            return;
+          await send('/auth/reset-demo', {});
+          setMessage('Demo reset. Choose a role to start again.');
+        }}
+      >
+        Reset demo
+      </button>
+    </>
   );
 }
 export function ResetPassword() {
   const [params] = useSearchParams(),
     [password, setPassword] = useState(''),
     [done, setDone] = useState(false);
+  if (import.meta.env.MODE === 'demo') return <Navigate to="/login" replace />;
   return (
     <div className="standalone">
       <Brand />

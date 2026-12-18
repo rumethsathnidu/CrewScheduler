@@ -2,11 +2,32 @@
 
 A working, single-organisation crew scheduling prototype with a charcoal-and-amber interface, three user roles, and a PostgreSQL-backed scheduling engine.
 
-## Deploy on Cloudflare
+## Deploy the demo on Cloudflare
 
-See the [Cloudflare deployment guide](docs/CLOUDFLARE.md) for the Worker, static assets, API container, PostgreSQL setup and SMTP secrets. Run `npm run cf:check` to build the frontend and check Worker packaging without uploading or building a container.
+The default Cloudflare project is a static, browser-only demonstration. It needs no database, application server, email, secrets or Docker. The original backend is available separately.
 
-## Run locally
+1. In [Cloudflare Workers & Pages](https://dash.cloudflare.com/), select **Create application** and import the GitHub repository as a Worker.
+2. Use the repository root and the following [Git build settings](https://developers.cloudflare.com/workers/ci-cd/builds/).
+
+| Setting | Value |
+| --- | --- |
+| Worker name | `crewx-demo` |
+| Production branch | `main` |
+| Build command | `npm run build:demo` |
+| Deploy command | `npx wrangler deploy` |
+| Node version | `24` |
+
+3. Deploy and open the workers.dev URL. Choose Employee, submit a leave request, switch to Manager to approve it, then return to Employee to check the result. System Admin can demonstrate account management and settings.
+
+Use synthetic data only. The demo has no authentication. Changes stay in session storage in the same browser tab, including across reloads and role switches. Choose **Switch role → Reset demo** to restore the sample data. It does not send email or sync across devices.
+
+To preview locally, use Node 24, run `npm ci` on a fresh checkout, then run `npm run build:demo` and `npm run preview:demo`. Open http://127.0.0.1:4173. The static output is `frontend/dist-demo`. Run `npm run cf:check` to verify packaging without uploading.
+
+## Full application
+
+See the [full Cloudflare deployment guide](docs/CLOUDFLARE.md) for the separate API container and production configuration.
+
+## Run the full application locally
 
 Use Node.js 24 and PostgreSQL 18. The project includes a local Node 24 runtime for npm scripts, but using Node 24 for installation is recommended too.
 

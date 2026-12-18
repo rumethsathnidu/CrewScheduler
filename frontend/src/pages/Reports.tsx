@@ -28,7 +28,19 @@ export function Reports() {
         actions={
           <a
             className="button primary"
-            href={`/api/v1/reports?${qs({ start, end, departmentId: department || undefined, format: 'csv', kind })}`}
+            onClick={
+              import.meta.env.MODE === 'demo'
+                ? async (event) => {
+                    event.preventDefault();
+                    if (d) (await import('../demo/report')).download(d, kind);
+                  }
+                : undefined
+            }
+            href={
+              import.meta.env.MODE === 'demo'
+                ? '#export'
+                : `/api/v1/reports?${qs({ start, end, departmentId: department || undefined, format: 'csv', kind })}`
+            }
           >
             <Download size={16} /> Export CSV
           </a>

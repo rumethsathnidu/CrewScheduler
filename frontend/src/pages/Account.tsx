@@ -223,38 +223,40 @@ export function Profile() {
               </Field>
             </Form>
           </section>
-          <section className="panel form-panel">
-            <h2>Change password</h2>
-            <p>Updating your password signs you out on all devices.</p>
-            <Form
-              submitLabel="Update password"
-              onSubmit={async () => {
-                await send('/auth/change-password', { currentPassword, password });
-                toast('Password updated. Sign in with your new password.');
-                window.dispatchEvent(new Event('auth-expired'));
-              }}
-            >
-              <Field label="Current password">
-                <input
-                  required
-                  type="password"
-                  autoComplete="current-password"
-                  value={currentPassword}
-                  onChange={(e) => setCurrent(e.target.value)}
-                />
-              </Field>
-              <Field label="New password" hint="Use at least 10 characters.">
-                <input
-                  required
-                  minLength={10}
-                  type="password"
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </Field>
-            </Form>
-          </section>
+          {import.meta.env.MODE !== 'demo' && (
+            <section className="panel form-panel">
+              <h2>Change password</h2>
+              <p>Updating your password signs you out on all devices.</p>
+              <Form
+                submitLabel="Update password"
+                onSubmit={async () => {
+                  await send('/auth/change-password', { currentPassword, password });
+                  toast('Password updated. Sign in with your new password.');
+                  window.dispatchEvent(new Event('auth-expired'));
+                }}
+              >
+                <Field label="Current password">
+                  <input
+                    required
+                    type="password"
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrent(e.target.value)}
+                  />
+                </Field>
+                <Field label="New password" hint="Use at least 10 characters.">
+                  <input
+                    required
+                    minLength={10}
+                    type="password"
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </Field>
+              </Form>
+            </section>
+          )}
         </div>
       </div>
     </>

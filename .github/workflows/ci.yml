@@ -1,0 +1,53 @@
+name: CrewX checks
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: crewx
+          POSTGRES_PASSWORD: crewx
+          POSTGRES_DB: crewx
+        ports: ['55432:5432']
+        options: >-
+          --health-cmd "pg_isready -U crewx -d crewx"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://crewx:crewx@127.0.0.1:55432/crewx?schema=public
+      JWT_SECRET: ci-only-test-secret-do-not-use-in-production-2026
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:integration
+      - run: npm run build
+      - run: npm run test:production
+      - name: Verify Cloudflare Worker and assets
+        run: npx wrangler deploy --dry-run --containers-rollout=none
+      - name: Build and smoke-test the Cloudflare API image
+        run: |
+          docker build -f Dockerfile.cloudflare -t crewx-api:test .
+          docker run -d --name crewx-check --network host -e DATABASE_URL -e JWT_SECRET \
+            -e WEB_ORIGIN=https://crew.example.org -e SMTP_URL=smtp://localhost:1025 \
+            -e MAIL_FROM=no-reply@example.org crewx-api:test
+          trap 'docker logs crewx-check; docker rm -f crewx-check' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4310/api/health
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-results
+          path: |
+            playwright-report/
+            test-results/browser/
+          retention-days: 14

@@ -1,0 +1,55 @@
+{
+  "name": "crewx",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "backend/shared",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c yellow,cyan \"npm run dev -w @crewx/api\" \"npm run dev -w @crewx/web\"",
+    "build": "npm run build -w @crewx/shared && npm run build -w @crewx/api && npm run build -w @crewx/web",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p cloudflare",
+    "test": "vitest run",
+    "test:integration": "tsx backend/tests/integration.ts",
+    "test:load": "tsx backend/tests/load.ts",
+    "db:generate": "prisma generate --schema database/prisma/schema.prisma",
+    "db:migrate": "prisma migrate deploy --schema database/prisma/schema.prisma",
+    "db:seed": "tsx database/seed.ts",
+    "db:local": "bash database/scripts/local-db.sh",
+    "setup": "node database/scripts/setup.mjs",
+    "start": "node backend/dist/src/index.js",
+    "format": "prettier --write .",
+    "backup": "node database/scripts/backup.mjs",
+    "test:restore": "node database/scripts/restore-check.mjs",
+    "admin:create": "node backend/scripts/bootstrap-admin.mjs",
+    "test:browser": "npm run build && playwright test",
+    "test:production": "tsx backend/tests/production.ts",
+    "cf:check": "tsc -p cloudflare && npm run build -w @crewx/web && wrangler deploy --dry-run --containers-rollout=none",
+    "cf:deploy": "npm run typecheck && npm run build -w @crewx/web && wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.2.0",
+    "node": "^24.0.0",
+    "prettier": "^3.10.2",
+    "prisma": "^6.19.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  },
+  "type": "module",
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "^8.0.0",
+      "effect": "^3.22.1"
+    }
+  }
+}

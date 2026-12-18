@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum Role {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+enum RevisionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+model Organisation {
+  id String @id @default("crewx")
+  name String @default("Northstar Operations")
+  timezone String @default("Asia/Colombo")
+  maxWeeklyHours Float @default(40)
+  minRestHours Float @default(12)
+  maxConsecutiveDays Int @default(6)
+  leaveTypes String[] @default(["Annual leave", "Sick leave", "Personal leave"])
+}
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  name String
+  passwordHash String
+  role Role @default(EMPLOYEE)
+  departmentIds String[]
+  active Boolean @default(true)
+  employeeId String? @unique
+  employee Employee? @relation(fields: [employeeId], references: [id])
+  sessions Session[]
+  resets PasswordReset[]
+  notifications Notification[]
+  createdAt DateTime @default(now())
+}
+model Session {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  csrf String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([userId])
+}
+model PasswordReset {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt DateTime?
+}
+model Department {
+  id String @id @default(cuid())
+  name String @unique
+  color String @default("sage")
+  rosters Roster[]
+  templates ShiftTemplate[]
+}
+model Employee {
+  id String @id @default(cuid())
+  code String @unique
+  name String
+  email String @unique
+  jobTitle String
+  departmentIds String[]
+  skills String[]
+  targetHours Float @default(40)
+  maxWeeklyHours Float @default(40)
+  active Boolean @default(true)
+  user User?
+  availability Availability[]
+  availabilityRequests AvailabilityRequest[]
+  leaves LeaveRequest[]
+  assignments Assignment[]
+  createdAt DateTime @default(now())
+}
+model Availability {
+  id String @id @default(cuid())
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id])
+  effectiveFrom String
+  weekly Json
+  exceptions Json
+  @@unique([employeeId, effectiveFrom])
+}
+model AvailabilityRequest {
+  id String @id @default(cuid())
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id])
+  effectiveFrom String
+  weekly Json
+  exceptions Json
+  note String @default("")
+  status RequestStatus @default(PENDING)
+  decisionNote String?
+  decidedBy String?
+  version Int @default(1)
+  createdAt DateTime @default(now())
+}
+model LeaveRequest {
+  id String @id @default(cuid())
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id])
+  type String
+  start DateTime
+  end DateTime
+  allDay Boolean @default(true)
+  note String @default("")
+  status RequestStatus @default(PENDING)
+  decisionNote String?
+  decidedBy String?
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  @@index([employeeId, start, end])
+}
+model ShiftTemplate {
+  id String @id @default(cuid())
+  departmentId String
+  department Department @relation(fields: [departmentId], references: [id])
+  name String
+  startTime String
+  endTime String
+  breakMinutes Int @default(0)
+  requiredCount Int @default(1)
+  requiredSkills String[]
+  days Int[] @default([1,2,3,4,5,6,7])
+}
+model Roster {
+  id String @id @default(cuid())
+  departmentId String
+  department Department @relation(fields: [departmentId], references: [id])
+  weekStart String
+  revisions RosterRevision[]
+  @@unique([departmentId, weekStart])
+}
+model RosterRevision {
+  id String @id @default(cuid())
+  rosterId String
+  roster Roster @relation(fields: [rosterId], references: [id])
+  status RevisionStatus @default(DRAFT)
+  version Int @default(1)
+  shifts Shift[]
+  createdBy String
+  publishedAt DateTime?
+  gapAcknowledgement String?
+  createdAt DateTime @default(now())
+  @@index([rosterId, status])
+}
+model Shift {
+  id String @id @default(cuid())
+  key String
+  revisionId String
+  revision RosterRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  name String
+  start DateTime
+  end DateTime
+  breakMinutes Int @default(0)
+  requiredCount Int @default(1)
+  requiredSkills String[]
+  assignments Assignment[]
+  @@unique([revisionId, key])
+  @@index([start, end])
+}
+model Assignment {
+  id String @id @default(cuid())
+  shiftId String
+  shift Shift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee Employee @relation(fields: [employeeId], references: [id])
+  locked Boolean @default(false)
+  @@unique([shiftId, employeeId])
+  @@index([employeeId])
+}
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title String
+  message String
+  link String @default("/schedule")
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
+}
+model Outbox {
+  id String @id @default(cuid())
+  userId String
+  event String @default("refresh")
+  payload Json
+  deliveredAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([deliveredAt])
+}
+model AuditEvent {
+  id String @id @default(cuid())
+  actorId String
+  actorName String
+  action String
+  entityType String
+  entityId String
+  departmentId String?
+  details Json
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}

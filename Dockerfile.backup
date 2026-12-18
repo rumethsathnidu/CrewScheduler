@@ -1,0 +1,12 @@
+FROM node:24-bookworm-slim AS tools
+WORKDIR /deps
+RUN npm install dotenv@16.6.1 --no-audit --no-fund
+
+FROM postgres:18-bookworm
+COPY --from=tools /usr/local/bin/node /usr/local/bin/node
+WORKDIR /app
+COPY --from=tools /deps/node_modules/dotenv ./node_modules/dotenv
+COPY database/scripts/backup.mjs database/scripts/backup.mjs
+ENV BACKUP_DIR=/backups
+ENTRYPOINT ["node"]
+CMD ["database/scripts/backup.mjs"]
